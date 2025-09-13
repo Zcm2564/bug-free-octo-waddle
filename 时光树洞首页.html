@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时光树洞 - 首页</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f0e6ff 0%, #d8bfd8 50%, #9370db 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #5d4037;
+        }
+
+        /* 导航栏：重点——“首页”超链接已正确配置，带当前页高亮 */
+        .nav-bar {
+            max-width: 1000px;
+            margin: 0 auto 30px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            padding: 12px 20px;
+            box-shadow: 0 4px 12px rgba(106, 90, 205, 0.25);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            animation: fadeIn 1s ease-out;
+        }
+        .nav-bar a {
+            text-decoration: none;
+            color: #6a5acd;
+            font-size: 15px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        /* 首页专属高亮样式 */
+        .nav-bar a.active {
+            background: #7b68ee;
+            color: white;
+        }
+        .nav-bar a:hover:not(.active) {
+            background: #f0e6ff;
+            color: #483d8b;
+        }
+
+        /* 标题区 */
+        .title-section {
+            max-width: 1000px;
+            margin: 0 auto 40px;
+            text-align: center;
+        }
+        .main-title {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            background: linear-gradient(90deg, #7b68ee, #9370db);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .sub-title {
+            font-size: 16px;
+            color: #6a5acd;
+            font-family: "站酷快乐体", "PingFang SC", sans-serif;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 音频播放器 */
+        .audio-player {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 6px 15px rgba(106, 90, 205, 0.2);
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.6s forwards;
+        }
+        audio {
+            width: 100%;
+            outline: none;
+            border-radius: 8px;
+        }
+        audio::-webkit-media-controls-panel {
+            background: linear-gradient(120deg, #f0e6ff 0%, #e6e6fa 100%);
+            border-radius: 8px;
+            border: 1px solid #d8bfd8;
+        }
+        audio::-webkit-media-controls-play-button {
+            background: #7b68ee;
+            border-radius: 50%;
+        }
+
+        /* 主内容区 */
+        .content-container {
+            max-width: 1000px;
+            margin: 0 auto 40px;
+        }
+        .main-image-wrapper {
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.9s forwards;
+            text-align: center;
+        }
+        .main-image {
+            max-width: 80%;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(106, 90, 205, 0.25);
+        }
+        .image-caption {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 18px;
+            color: #483d8b;
+            font-weight: 500;
+        }
+
+        /* 下一页按钮 */
+        .next-page-btn {
+            max-width: 1000px;
+            margin: 0 auto 30px;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1.2s forwards;
+        }
+        .next-page-btn button {
+            padding: 12px 28px;
+            background: linear-gradient(90deg, #7b68ee, #9370db);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(106, 90, 205, 0.3);
+        }
+        .next-page-btn button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(106, 90, 205, 0.4);
+        }
+
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .main-image { max-width: 95%; }
+            .main-title { font-size: 28px; }
+            .sub-title { font-size: 14px; padding: 0 15px; }
+            .audio-player { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏：“首页”超链接已写好——href指向首页自身，带active高亮 -->
+    <div class="nav-bar">
+        <a href="时光树洞首页.html" class="active">首页</a> <!-- 核心：首页超链接，点击跳转/刷新首页 -->
+        <a href="时光树洞我的青春记忆.html">我的青春记忆</a>
+        <a href="时光树洞我们的故事.html">我们的故事</a>
+        <a href="时光树洞留言板.html">留言板</a>
+    </div>
+
+    <!-- 标题区 -->
+    <div class="title-section">
+        <h1 class="main-title">时光树洞</h1>
+        <p class="sub-title">
+            这是我特意留给我们的时光树洞。我们之间的回忆，是一份值得我永远以任何形式去保留、去珍藏的宝藏。
+            它从不是所谓的“记忆负担”，而是一份能在任何时候让我重振旗鼓的“兴奋剂”。未来，我想和你把这个树洞填满。
+        </p>
+    </div>
+
+    <!-- 音频区 -->
+    <div class="audio-player">
+        <audio controls src="F:\与光同行\林俊杰 - 不为谁而作的歌_L.mp3">
+            您的浏览器不支持音频播放
+        
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="content-container">
+        <div class="main-image-wrapper">
+            <img src="F:\与光同行\IMG_2121.JPEG" alt="最深刻的回忆相关图片" class="main-image">
+            <p class="image-caption">最深刻的回忆</p>
+        </div>
+    </div>
+
+    <!-- 下一页按钮 -->
+    <div class="next-page-btn">
+        <button onclick="window.location.href='时光树洞我的青春记忆.html'">下一页：我的青春记忆</button>
+    </div>
+
+    <script>
+        // 媒体加载错误提示
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('img, audio').forEach(el => {
+                el.addEventListener('error', () => {
+                    alert(`文件加载失败：${el.src}\n请检查路径是否正确`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

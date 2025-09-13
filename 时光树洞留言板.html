@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留言板 - 时光树洞</title>
+    <style>
+        /* 全局样式（与之前一致） */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f0e6ff 0%, #d8bfd8 50%, #9370db 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #5d4037;
+        }
+
+        /* 导航栏：当前页高亮，链接正确 */
+        .nav-bar {
+            max-width: 1000px;
+            margin: 0 auto 30px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            padding: 12px 20px;
+            box-shadow: 0 4px 12px rgba(106, 90, 205, 0.25);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            animation: fadeIn 1s ease-out;
+        }
+        .nav-bar a {
+            text-decoration: none;
+            color: #6a5acd;
+            font-size: 15px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .nav-bar a.active {
+            background: #7b68ee;
+            color: white;
+        }
+        .nav-bar a:hover:not(.active) {
+            background: #f0e6ff;
+            color: #483d8b;
+        }
+
+        /* 标题区（与之前一致） */
+        .title-section {
+            max-width: 1000px;
+            margin: 0 auto 40px;
+            text-align: center;
+        }
+        .main-title {
+            font-size: 30px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #7b68ee, #9370db);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .sub-title {
+            font-size: 16px;
+            color: #7b68ee;
+            font-family: "站酷快乐体", "PingFang SC", sans-serif;
+        }
+
+        /* 音频区（路径与之前一致） */
+        .audio-player {
+            max-width: 1000px;
+            margin: 0 auto 40px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(106, 90, 205, 0.2);
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.6s forwards;
+        }
+        audio {
+            width: 100%;
+            outline: none;
+        }
+        audio::-webkit-media-controls-panel {
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e6e6fa;
+        }
+        audio::-webkit-media-controls-play-button,
+        audio::-webkit-media-controls-volume-slider {
+            color: #7b68ee;
+        }
+
+        /* 主内容区（与之前一致） */
+        .content-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+        .section {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(106, 90, 205, 0.2);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s ease-out forwards;
+        }
+        .section-title {
+            font-size: 20px;
+            color: #483d8b;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0e6ff;
+        }
+
+        /* 更新提示（与之前一致） */
+        .update-notice {
+            margin: 15px 0;
+            padding: 12px 18px;
+            background: rgba(240, 230, 255, 0.6);
+            border-left: 4px solid #9370db;
+            border-radius: 8px;
+            color: #6a5acd;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* 留言表单：禁用状态（与之前一致） */
+        .message-section {
+            animation-delay: 0.9s;
+        }
+        .message-form {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(240, 230, 255, 0.3);
+            border-radius: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #6a5acd;
+            font-weight: 500;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #d8bfd8;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0.7;
+            cursor: not-allowed;
+            disabled: disabled;
+        }
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+        .btn {
+            padding: 10px 20px;
+            background: #c3b3e5;
+            color: #f0e6ff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: not-allowed;
+            opacity: 0.8;
+            disabled: disabled;
+        }
+
+        /* 留言列表（与之前一致） */
+        .messages-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .message-item {
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(106, 90, 205, 0.1);
+            border-left: 3px solid #7b68ee;
+            transition: transform 0.3s ease;
+        }
+        .message-item:hover {
+            transform: translateX(5px);
+        }
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .message-author {
+            font-weight: 600;
+            color: #483d8b;
+        }
+        .message-date {
+            font-size: 12px;
+            color: #9370db;
+        }
+        .message-content {
+            line-height: 1.6;
+            color: #5d4037;
+        }
+
+        /* 分页（与之前一致） */
+        .pagination {
+            margin-top: 30px;
+            text-align: center;
+        }
+        .pagination-btn {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 0 5px;
+            background: white;
+            color: #7b68ee;
+            border: 1px solid #e6e6fa;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .pagination-btn.active {
+            background: #7b68ee;
+            color: white;
+            border-color: #7b68ee;
+        }
+
+        /* 上一页按钮：关联→我们的故事 */
+        .prev-page-btn {
+            max-width: 1000px;
+            margin: 40px auto 20px;
+            text-align: center;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 2.1s forwards;
+        }
+        .prev-page-btn button {
+            padding: 10px 20px;
+            background: #7b68ee;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(106, 90, 205, 0.2);
+        }
+        .prev-page-btn button:hover {
+            background: #6a5acd;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(106, 90, 205, 0.3);
+        }
+
+        /* 动画（与之前一致） */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .char-animation {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        /* 响应式（与之前一致） */
+        @media (max-width: 768px) {
+            .message-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏：链接正确，当前页高亮 -->
+    <div class="nav-bar">
+        <a href="index.html">首页</a>
+        <a href="youth-memory.html">我的青春记忆</a>
+        <a href="our-story.html">我们的故事</a>
+        <a href="message-board.html" class="active">留言板</a>
+    </div>
+
+    <!-- 标题区（与之前一致） -->
+    <div class="title-section">
+        <h1 class="main-title">时光树洞 · 留言板</h1>
+        <p class="sub-title" id="animated-subtitle">在这里，留下你想说的话...</p>
+    </div>
+
+    <!-- 音频区（路径与之前一致） -->
+    <div class="audio-player">
+        <audio controls src="F:\与光同行\段奥娟 - 陪我长大_EM.flac">
+            您的浏览器不支持音频播放
+        
+    </div>
+
+    <!-- 主内容（与之前一致） -->
+    <div class="content-container">
+        <div class="section message-section">
+            <h2 class="section-title">写下你的留言</h2>
+            
+            <!-- 更新提示 -->
+            <div class="update-notice">
+                还在更新中。功能测试中不可用，敬请期待！
+            </div>
+
+            <!-- 留言表单（禁用） -->
+            <div class="message-form">
+                <div class="form-group">
+                    <label for="name">你的名字</label>
+                    <input type="text" id="name" class="form-control" placeholder="请输入你的名字" disabled>
+                </div>
+                <div class="form-group">
+                    <label for="message">留言内容</label>
+                    <textarea id="message" class="form-control" placeholder="在这里写下你想说的话..." disabled></textarea>
+                </div>
+                <button type="button" class="btn" disabled>提交留言</button>
+            </div>
+
+            <!-- 留言列表 -->
+            <h3 class="section-title">过往留言</h3>
+            <div class="messages-list">
+                <div class="message-item">
+                    <div class="message-header">
+                        <span class="message-author">时光旅人</span>
+                        <span class="message-date">2025-06-01</span>
+                    </div>
+                    <div class="message-content">
+                        那些一起走过的日子，就像散落在记忆里的珍珠，串联起来就是最珍贵的项链。感谢生命中有这样一段温暖的旅程。
+                    </div>
+                </div>
+                <div class="message-item">
+                    <div class="message-header">
+                        <span class="message-author">回忆收藏家</span>
+                        <span class="message-date">2025-05-20</span>
+                    </div>
+                    <div class="message-content">
+                        每次回看这些照片和视频，都会想起当时的笑声和感动。时间会流逝，但记忆永远鲜活。
+                    </div>
+                </div>
+                <div class="message-item">
+                    <div class="message-header">
+                        <span class="message-author">温暖记录者</span>
+                        <span class="message-date">2025-05-10</span>
+                    </div>
+                    <div class="message-content">
+                        生活中的小确幸，就是由这些点点滴滴组成的。感恩遇见，珍惜陪伴。愿我们都能在时光里，成为更好的自己。
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination">
+                <span class="pagination-btn active">1</span>
+                <span class="pagination-btn">2</span>
+                <span class="pagination-btn">3</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 上一页按钮：关联→我们的故事 -->
+    <div class="prev-page-btn">
+        <button onclick="window.location.href='our-story.html'">上一页：我们的故事</button>
+    </div>
+
+    <!-- 脚本（与之前一致） -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const subtitle = document.getElementById('animated-subtitle');
+            const text = subtitle.textContent;
+            subtitle.textContent = '';
+            for (let i = 0; i < text.length; i++) {
+                const span = document.createElement('span');
+                span.className = 'char-animation';
+                span.style.animationDelay = `${0.6 + i * 0.03}s`;
+                span.textContent = text[i];
+                subtitle.appendChild(span);
+            }
+            const mediaElements = document.querySelectorAll('img, video, audio');
+            mediaElements.forEach(el => {
+                el.addEventListener('error', function() {
+                    alert(`文件加载失败：${this.src}\n请检查路径是否正确`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
